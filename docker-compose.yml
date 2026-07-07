@@ -1,0 +1,43 @@
+version: '3.8'
+
+services:
+  # 1. PostgreSQL Service
+  postgres_db:
+    image: postgres:15-alpine
+    container_name: postgres_container_1
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=032123
+      - POSTGRES_DB=student_db
+    ports:
+      - "5432:5432"  # Allows you to connect from PgA dmin/DBeaver on your desktop
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  # 2. Spring Boot Service
+  backend_app:
+    build: ./spring-mvc-security  # Points to the folder containing your backend Dockerfile
+    container_name: spring_backend_1
+    ports:
+      - "8080:8080"   # Exposes your REST APIs to your desktop browser/Postman
+    environment:
+      - DB_HOST=postgres_container_1 # Uses the database service name as the hostname
+      - DB_SCHEMA=student_db
+      - DB_USER=postgres
+      - DB_PASS=032123
+    depends_on:
+      - postgres_db  # Waits for the DB container to start before running Spring Boot
+  
+  # 3. JavaScript Service
+  frontend_app:
+    build: ./INTEGRATED_STUDENT_MANAGEMENT_SYSTEM
+    container_name: web_frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend_app
+  
+volumes:
+  pgdata:  # Ensures your data isn't deleted when the container stops
+
+  
